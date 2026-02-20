@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calib V — Find Your Next Vehicle</title>
+<meta name="description" content="Tell us what you're looking for and we'll find the perfect vehicle. Personalized, no-pressure car buying.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --gold: #B8912A;
+  --gold-bright: #D4A843;
+  --gold-pale: #E8C97A;
+  --gold-glow: rgba(184,145,42,0.18);
+  --gold-border: rgba(184,145,42,0.25);
+  --black: #080808;
+  --surface-1: #0F0F0F;
+  --surface-2: #161616;
+  --surface-3: #1E1E1E;
+  --surface-4: #272727;
+  --text-1: #F0EBE1;
+  --text-2: #B0A898;
+  --text-3: #6A6460;
+  --success: #3D9970;
+  --radius: 6px;
+  --radius-lg: 12px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--black);
+  color: var(--text-1);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-weight: 300;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 1;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── AMBIENT GLOW ── */
+.glow-top {
+  position: fixed;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(184,145,42,0.07) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glow-bot {
+  position: fixed;
+  bottom: -150px;
+  right: -100px;
+  width: 500px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(184,145,42,0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── APP WRAPPER ── */
+.app {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 28px 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--gold-pale);
+  line-height: 1;
+}
+
+.brand-tag {
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.live-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(61,153,112,0.1);
+  border: 1px solid rgba(61,153,112,0.25);
+  border-radius: 20px;
+  padding: 4px 10px 4px 8px;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #5DBE94;
+  font-weight: 400;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: #3D9970;
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 32px 0 28px;
+  text-align: center;
+}
+
+.hero-label {
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  font-weight: 400;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 9vw, 50px);
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--text-1);
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--gold-bright);
+}
+
+.hero-sub {
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.75;
+  max-width: 360px;
+  margin: 0 auto 24px;
+  font-weight: 300;
+}
+
+/* ── SOCIAL PROOF ── */
+.proof-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.proof-avatars {
+  display: flex;
+}
+
+.proof-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--black);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -7px;
+  color: var(--black);
+}
+
+.proof-avatar:first-child { margin-left: 0; }
+
+.pa1 { background: #C9A84C; }
+.pa2 { background: #8B7355; }
+.pa3 { background: #A0856A; }
+.pa4 { background: #D4A843; }
+.pa5 { background: #9E7F5A; }
+
+.proof-text {
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.proof-text strong {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-border), transparent);
+  margin: 0 0 28px;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap {
+  margin-bottom: 28px;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.step-label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 400;
+  transition: color 0.3s ease;
+}
+
+.step-label.active { color: var(--gold); }
+.step-label.done { color: var(--text-2); }
+
+.progress-track {
+  height: 2px;
+  background: var(--surface-4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+.step-counter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.step-counter-text {
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+
+.step-counter-name {
+  font-size: 11px;
+  color: var(--gold);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--surface-1);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 40px rgba(0,0,0,0.5);
+  animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text-1);
+  margin-bottom: 4px;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: var(--text-3);
+  font-weight: 300;
+  margin-bottom: 24px;
+  letter-spacing: 0.03em;
+}
+
+/* ── FORM FIELDS ── */
+.field {
+  margin-bottom: 16px;
+}
+
+.field:last-of-type { margin-bottom: 0; }
+
+.field label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 400;
+  margin-bottom: 7px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--text-1);
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field input::placeholder { color: var(--text-3); font-weight: 300; }
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--gold-border);
+  box-shadow: 0 0 0 3px var(--gold-glow);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ── PILL SELECT (button group) ── */
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.pill {
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 30px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  color: var(--text-2);
+  background: var(--surface-2);
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pill:hover {
+  border-color: var(--gold-border);
+  color: var(--text-1);
+}
+
+.pill.selected {
+  background: var(--gold-glow);
+  border-color: var(--gold);
+  color: var(--gold-pale);
+}
+
+/* ── TILE SELECT (icon tiles) ── */
+.tile-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile-group-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.tile {
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius);
+  padding: 14px 10px;
+  background: var(--surface-2);
+  text-align: center;
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile:hover {
+  border-color: var(--gold-border);
+  background: var(--surface-3);
+}
+
+.tile.selected {
+  border-color: var(--gold);
+  background: var(--gold-glow);
+}
+
+.tile-icon {
+  font-size: 22px;
+  margin-bottom: 6px;
+  display: block;
+  line-height: 1;
+}
+
+.tile-label {
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.tile.selected .tile-label { color: var(--gold-pale); }
+
+/* ── REACH BUTTONS (Step 1) ── */
+.reach-group {
+  display: flex;
+  gap: 8px;
+}
+
+.reach-btn {
+  flex: 1;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  padding: 11px 8px;
+  background: var(--surface-2);
+  text-align: center;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 300;
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reach-btn:hover { border-color: var(--gold-border); color: var(--text-1); }
+.reach-btn.selected {
+  border-color: var(--gold);
+  background: var(--gold-glow);
+  color: var(--gold-pale);
+}
+
+.reach-icon { font-size: 16px; display: block; margin-bottom: 4px; }
+
+/* ── RANGE SLIDER ── */
+.range-wrap {
+  position: relative;
+  padding: 8px 0;
+}
+
+.range-track {
+  position: relative;
+  height: 4px;
+  background: var(--surface-4);
+  border-radius: 2px;
+  margin: 8px 0 6px;
+}
+
+.range-fill {
+  position: absolute;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  border-radius: 2px;
+  transition: width 0.1s;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 2px var(--gold);
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 4px var(--gold-glow);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: transparent;
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 300;
+}
+
+.range-value {
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  color: var(--gold-pale);
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+
+.range-value span {
+  font-size: 14px;
+  color: var(--text-2);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+}
+
+/* ── SUMMARY CARD (Step 4) ── */
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.summary-row:last-child { border-bottom: none; }
+
+.summary-key {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 400;
+  padding-top: 1px;
+  min-width: 110px;
+}
+
+.summary-val {
+  font-size: 14px;
+  color: var(--text-1);
+  font-weight: 400;
+  text-align: right;
+  flex: 1;
+}
+
+/* ── TRUST BADGES ── */
+.trust-row {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 0 0 20px;
+  flex-wrap: wrap;
+}
+
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 300;
+}
+
+.trust-item .ti-icon {
+  font-size: 14px;
+  color: var(--gold);
+}
+
+/* ── CTA BUTTON ── */
+.btn-primary {
+  width: 100%;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 60%, var(--gold-pale) 100%);
+  color: var(--black);
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: opacity 0.2s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 24px rgba(184,145,42,0.3);
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.1);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:active { transform: scale(0.99); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-back {
+  background: none;
+  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: var(--text-3);
+  cursor: pointer;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-back:hover { color: var(--text-2); }
+
+.btn-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── NOTICE ── */
+.notice {
+  display: flex;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.notice-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.notice-text { font-size: 12px; color: var(--text-2); line-height: 1.6; font-weight: 300; }
+
+/* ── SUCCESS STATE ── */
+.success-wrap {
+  text-align: center;
+  padding: 40px 0;
+  animation: cardIn 0.5s ease both;
+}
+
+.success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--gold-glow);
+  border: 1px solid var(--gold-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 20px;
+}
+
+.success-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--text-1);
+  margin-bottom: 10px;
+}
+
+.success-sub {
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.7;
+  max-width: 300px;
+  margin: 0 auto 28px;
+  font-weight: 300;
+}
+
+.success-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(61,153,112,0.1);
+  border: 1px solid rgba(61,153,112,0.25);
+  border-radius: 30px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #5DBE94;
+  font-weight: 400;
+}
+
+/* ── FOOTER ── */
+footer {
+  margin-top: auto;
+  padding-top: 32px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 300;
+  line-height: 2;
+}
+
+footer a {
+  color: var(--text-3);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+footer a:hover { color: var(--text-2); }
+footer .sep { margin: 0 8px; opacity: 0.4; }
+
+/* ── LOADING SPINNER ── */
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0,0,0,0.2);
+  border-top-color: var(--black);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── ERROR ── */
+.field-err {
+  font-size: 11px;
+  color: #E06060;
+  margin-top: 5px;
+  font-weight: 300;
+}
+
+.field input.err { border-color: rgba(224,96,96,0.5); }
+
+/* ── HIDDEN ── */
+.hidden { display: none !important; }
+
+/* ── STEP TRANSITIONS ── */
+.step-section {
+  animation: cardIn 0.35s cubic-bezier(0.4,0,0.2,1) both;
+}
+</style>
+</head>
+<body>
+
+<div class="glow-top"></div>
+<div class="glow-bot"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-name">Calib V.</div>
+      <div class="brand-tag">Premium Vehicle Specialist</div>
+    </div>
+    <div class="live-chip">
+      <div class="live-dot"></div>
+      Accepting Clients
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero" id="hero-section">
+    <div class="hero-label">Personalized · No Pressure · No Obligation</div>
+    <h1>Find Your <em>Perfect</em><br>Vehicle Today</h1>
+    <p class="hero-sub">Tell us what you're looking for. We'll do the work and bring the right options to you — no lot wandering required.</p>
+
+    <div class="proof-row">
+      <div class="proof-avatars">
+        <div class="proof-avatar pa1">JR</div>
+        <div class="proof-avatar pa2">MD</div>
+        <div class="proof-avatar pa3">AK</div>
+        <div class="proof-avatar pa4">TS</div>
+        <div class="proof-avatar pa5">WL</div>
+      </div>
+      <div class="proof-text">
+        <strong>94 buyers</strong> connected this month<br>
+        ⭐ 4.9 avg · Avg response in 45 min
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progress-section">
+    <div class="progress-labels">
+      <span class="step-label active" id="lbl-1">Your Info</span>
+      <span class="step-label" id="lbl-2">Vehicle</span>
+      <span class="step-label" id="lbl-3">Timeline</span>
+      <span class="step-label" id="lbl-4">Confirm</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:25%"></div>
+    </div>
+    <div class="step-counter">
+      <span class="step-counter-text" id="step-counter-text">Step 1 of 4</span>
+      <span class="step-counter-name" id="step-counter-name">Your Details</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 1 — YOUR INFO
+  ══════════════════════════════════════ -->
+  <div id="step-1" class="step-section">
+    <div class="card">
+      <div class="card-title">Your Details</div>
+      <div class="card-sub">We'll only use this to reach out about vehicles.</div>
+
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" id="name" placeholder="e.g. Marcus Johnson" autocomplete="name">
+        <div class="field-err hidden" id="err-name">Please enter your name</div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Phone *</label>
+          <input type="tel" id="phone" placeholder="(555) 000-0000" autocomplete="tel">
+          <div class="field-err hidden" id="err-phone">Enter a valid phone</div>
+        </div>
+        <div class="field">
+          <label>ZIP Code *</label>
+          <input type="text" id="zip" placeholder="32801" inputmode="numeric" maxlength="5">
+          <div class="field-err hidden" id="err-zip">Enter your ZIP</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Email *</label>
+        <input type="email" id="email" placeholder="you@email.com" autocomplete="email">
+        <div class="field-err hidden" id="err-email">Enter a valid email</div>
+      </div>
+
+      <div class="field">
+        <label>Best Way to Reach You</label>
+        <div class="reach-group">
+          <div class="reach-btn selected" data-group="contact" data-val="Text/SMS" onclick="selectReach(this)">
+            <span class="reach-icon">💬</span>Text / SMS
+          </div>
+          <div class="reach-btn" data-group="contact" data-val="Call" onclick="selectReach(this)">
+            <span class="reach-icon">📞</span>Phone Call
+          </div>
+          <div class="reach-btn" data-group="contact" data-val="Email" onclick="selectReach(this)">
+            <span class="reach-icon">✉️</span>Email
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trust-row">
+      <div class="trust-item"><span class="ti-icon">🔒</span>100% Private</div>
+      <div class="trust-item"><span class="ti-icon">🚫</span>No Spam Ever</div>
+      <div class="trust-item"><span class="ti-icon">⭐</span>5-Star Service</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="nextStep(1)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 2 — VEHICLE PREFERENCES
+  ══════════════════════════════════════ -->
+  <div id="step-2" class="step-section hidden">
+    <div class="card">
+      <div class="card-title">Vehicle Preferences</div>
+      <div class="card-sub">Help us narrow down the perfect match.</div>
+
+      <!-- Budget -->
+      <div class="field">
+        <label>Budget Range</label>
+        <div class="range-value" id="budget-display">$25,000 <span>and under</span></div>
+        <div class="range-track">
+          <div class="range-fill" id="budget-fill" style="width:30%"></div>
+        </div>
+        <input type="range" id="budget-slider" min="5" max="100" value="25" step="5" oninput="updateBudget(this.value)">
+        <div class="range-labels">
+          <span>$5K</span>
+          <span>$100K+</span>
+        </div>
+      </div>
+
+      <!-- New / Used / Either -->
+      <div class="field">
+        <label>New or Pre-Owned?</label>
+        <div class="pill-group" id="condition-group">
+          <div class="pill" onclick="selectPill('condition', this, 'New')">New</div>
+          <div class="pill" onclick="selectPill('condition', this, 'Pre-Owned')">Pre-Owned</div>
+          <div class="pill" onclick="selectPill('condition', this, 'Either')">Either — Best Deal</div>
+        </div>
+      </div>
+
+      <!-- Body Style -->
+      <div class="field">
+        <label>Body Style</label>
+        <div class="tile-group tile-group-3" id="body-group">
+          <div class="tile" onclick="selectTile('body', this, 'Sedan')">
+            <span class="tile-icon">🚗</span>
+            <div class="tile-label">Sedan</div>
+          </div>
+          <div class="tile" onclick="selectTile('body', this, 'SUV')">
+            <span class="tile-icon">🚙</span>
+            <div class="tile-label">SUV / Crossover</div>
+          </div>
+          <div class="tile" onclick="selectTile('body', this, 'Truck')">
+            <span class="tile-icon">🛻</span>
+            <div class="tile-label">Truck</div>
+          </div>
+          <div class="tile" onclick="selectTile('body', this, 'Coupe')">
+            <span class="tile-icon">🏎️</span>
+            <div class="tile-label">Coupe / Sports</div>
+          </div>
+          <div class="tile" onclick="selectTile('body', this, 'Van/Minivan')">
+            <span class="tile-icon">🚐</span>
+            <div class="tile-label">Van / Minivan</div>
+          </div>
+          <div class="tile" onclick="selectTile('body', this, 'No Preference')">
+            <span class="tile-icon">🤷</span>
+            <div class="tile-label">No Preference</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trade-in -->
+      <div class="field">
+        <label>Do You Have a Trade-In?</label>
+        <div class="pill-group" id="tradein-group">
+          <div class="pill" onclick="selectPill('tradein', this, 'Yes — Definitely')">Yes — Definitely</div>
+          <div class="pill" onclick="selectPill('tradein', this, 'Maybe')">Maybe</div>
+          <div class="pill" onclick="selectPill('tradein', this, 'No')">No</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="nextStep(2)">Continue →</button>
+      <button class="btn-back" onclick="prevStep(2)">← Back</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 3 — TIMELINE & FINANCING
+  ══════════════════════════════════════ -->
+  <div id="step-3" class="step-section hidden">
+    <div class="card">
+      <div class="card-title">Timeline & Financing</div>
+      <div class="card-sub">So we know how quickly to work for you.</div>
+
+      <!-- When to Buy -->
+      <div class="field">
+        <label>When Are You Looking to Buy?</label>
+        <div class="tile-group" id="timeline-group">
+          <div class="tile" onclick="selectTile('timeline', this, 'ASAP / This Week')">
+            <span class="tile-icon">⚡</span>
+            <div class="tile-label">ASAP / This Week</div>
+          </div>
+          <div class="tile" onclick="selectTile('timeline', this, 'This Month')">
+            <span class="tile-icon">📅</span>
+            <div class="tile-label">This Month</div>
+          </div>
+          <div class="tile" onclick="selectTile('timeline', this, '1–3 Months')">
+            <span class="tile-icon">🔍</span>
+            <div class="tile-label">1–3 Months</div>
+          </div>
+          <div class="tile" onclick="selectTile('timeline', this, 'Just Researching')">
+            <span class="tile-icon">💭</span>
+            <div class="tile-label">Just Researching</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financing -->
+      <div class="field">
+        <label>Payment Method</label>
+        <div class="pill-group" id="finance-group">
+          <div class="pill" onclick="selectPill('finance', this, 'Financing')">Financing</div>
+          <div class="pill" onclick="selectPill('finance', this, 'Cash / Full Pay')">Cash / Full Pay</div>
+          <div class="pill" onclick="selectPill('finance', this, 'Leasing')">Leasing</div>
+          <div class="pill" onclick="selectPill('finance', this, 'Not Sure Yet')">Not Sure Yet</div>
+        </div>
+      </div>
+
+      <!-- Preferred Contact Time -->
+      <div class="field">
+        <label>Best Time to Reach You</label>
+        <div class="pill-group" id="time-group">
+          <div class="pill" onclick="selectPill('time', this, 'Morning (8AM–12PM)')">Morning</div>
+          <div class="pill" onclick="selectPill('time', this, 'Afternoon (12–5PM)')">Afternoon</div>
+          <div class="pill" onclick="selectPill('time', this, 'Evening (5–8PM)')">Evening</div>
+          <div class="pill" onclick="selectPill('time', this, 'Anytime')">Anytime</div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="field">
+        <label>Anything Specific? <em style="color:var(--text-3);font-style:normal;text-transform:none;font-size:10px;">(Optional)</em></label>
+        <input type="text" id="notes" placeholder="e.g. Must have sunroof, prefer black exterior…">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="nextStep(3)">Review My Request →</button>
+      <button class="btn-back" onclick="prevStep(3)">← Back</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 4 — CONFIRM & SUBMIT
+  ══════════════════════════════════════ -->
+  <div id="step-4" class="step-section hidden">
+
+    <div class="notice">
+      <div class="notice-icon">👀</div>
+      <div class="notice-text">Review your request below. We'll match you with available inventory and reach out within <strong>45 minutes</strong>.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your Request</div>
+      <div class="card-sub">Confirm everything looks right.</div>
+
+      <div class="summary-list" id="summary-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <div class="trust-row">
+      <div class="trust-item"><span class="ti-icon">✅</span>No Commitment</div>
+      <div class="trust-item"><span class="ti-icon">🔐</span>Data Protected</div>
+      <div class="trust-item"><span class="ti-icon">🚗</span>Real Inventory</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="submit-btn" onclick="submitForm()">Send My Request →</button>
+      <button class="btn-back" onclick="prevStep(4)">← Edit</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SUCCESS
+  ══════════════════════════════════════ -->
+  <div id="step-success" class="step-section hidden">
+    <div class="success-wrap">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">You're All Set!</div>
+      <p class="success-sub">Your vehicle request has been received. One of our AI specialists will contact you in regards to personalizing your experience — so keep your phone close.</p>
+      <div class="success-chip">
+        <span>📱</span>
+        <span>Watch your <span id="success-contact-method">phone</span> — we'll be in touch</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>Privacy</span><span class="sep">·</span><span>Terms</span><span class="sep">·</span><span>© 2026 Calib V.</span>
+  </footer>
+
+</div><!-- /app -->
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────
+const N8N_WEBHOOK_URL = 'https://nexivotech.app.n8n.cloud/webhook/car-leads';
+const META_PIXEL_ID   = ''; // Optional: paste your Pixel ID here
+
+// ── STATE ────────────────────────────────────────────────────────────
+const state = {
+  name: '', phone: '', email: '', zip: '',
+  contactPref: 'Text/SMS',
+  budget: '$25,000',
+  condition: '',
+  bodyStyle: '',
+  tradeIn: '',
+  timeline: '',
+  financing: '',
+  contactTime: '',
+  notes: ''
+};
+
+let currentStep = 1;
+
+// ── META PIXEL INIT ──────────────────────────────────────────────────
+if (META_PIXEL_ID) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', META_PIXEL_ID);
+  fbq('track', 'PageView');
+  fbq('track', 'ViewContent');
+}
+
+function fbEvent(event, data = {}) {
+  if (META_PIXEL_ID && typeof fbq !== 'undefined') fbq('track', event, data);
+}
+
+// ── SELECTION HELPERS ────────────────────────────────────────────────
+function selectReach(el) {
+  document.querySelectorAll('.reach-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.contactPref = el.dataset.val;
+}
+
+function selectPill(group, el, val) {
+  const container = document.getElementById(group + '-group');
+  container.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  state[group === 'condition' ? 'condition' : group === 'tradein' ? 'tradeIn' : group === 'finance' ? 'financing' : group === 'time' ? 'contactTime' : group] = val;
+}
+
+function selectTile(group, el, val) {
+  const container = document.getElementById(group + '-group');
+  container.querySelectorAll('.tile').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  if (group === 'body') state.bodyStyle = val;
+  if (group === 'timeline') state.timeline = val;
+}
+
+// ── BUDGET SLIDER ────────────────────────────────────────────────────
+function updateBudget(val) {
+  const n = parseInt(val);
+  const fill = document.getElementById('budget-fill');
+  const display = document.getElementById('budget-display');
+  fill.style.width = ((n - 5) / 95 * 100) + '%';
+  const label = n >= 100
+    ? '$100,000+ <span>and above</span>'
+    : `$${n.toLocaleString()},000 <span>and under</span>`;
+  display.innerHTML = label;
+  state.budget = n >= 100 ? '$100,000+' : `$${n}K`;
+}
+
+// ── VALIDATION ────────────────────────────────────────────────────────
+function validate1() {
+  let ok = true;
+  const name  = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const zip   = document.getElementById('zip').value.trim();
+
+  const showErr = (id, show) => {
+    document.getElementById('err-' + id).classList.toggle('hidden', !show);
+    document.getElementById(id).classList.toggle('err', show);
+  };
+
+  if (!name) { showErr('name', true); ok = false; } else showErr('name', false);
+  if (!/^\d{10}$/.test(phone.replace(/\D/g,''))) { showErr('phone', true); ok = false; } else showErr('phone', false);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr('email', true); ok = false; } else showErr('email', false);
+  if (!/^\d{5}$/.test(zip)) { showErr('zip', true); ok = false; } else showErr('zip', false);
+
+  if (ok) {
+    state.name = name;
+    state.phone = phone;
+    state.email = email;
+    state.zip   = zip;
+  }
+  return ok;
+}
+
+function validate2() {
+  if (!state.condition) { alert('Please select New or Pre-Owned preference.'); return false; }
+  if (!state.bodyStyle) { alert('Please select a body style.'); return false; }
+  if (!state.tradeIn)   { alert('Please indicate trade-in status.'); return false; }
+  return true;
+}
+
+function validate3() {
+  if (!state.timeline)   { alert('Please select your buying timeline.'); return false; }
+  if (!state.financing)  { alert('Please select a payment method.'); return false; }
+  if (!state.contactTime){ alert('Please select the best time to reach you.'); return false; }
+  state.notes = document.getElementById('notes').value.trim();
+  return true;
+}
+
+// ── STEP NAV ──────────────────────────────────────────────────────────
+const stepNames = ['Your Details', 'Vehicle Preferences', 'Timeline & Financing', 'Review & Confirm'];
+const stepWidths = ['25%', '50%', '75%', '100%'];
+
+function goToStep(step) {
+  // Hide all
+  for (let i = 1; i <= 4; i++) document.getElementById('step-' + i).classList.add('hidden');
+  document.getElementById('step-success').classList.add('hidden');
+
+  if (step > 4) { showSuccess(); return; }
+
+  document.getElementById('step-' + step).classList.remove('hidden');
+  currentStep = step;
+
+  // Progress
+  document.getElementById('progress-fill').style.width = stepWidths[step - 1];
+  document.getElementById('step-counter-text').textContent = `Step ${step} of 4`;
+  document.getElementById('step-counter-name').textContent = stepNames[step - 1];
+
+  // Labels
+  for (let i = 1; i <= 4; i++) {
+    const lbl = document.getElementById('lbl-' + i);
+    lbl.className = 'step-label' + (i === step ? ' active' : i < step ? ' done' : '');
+  }
+
+  // Hero only on step 1
+  document.getElementById('hero-section').style.display = step === 1 ? '' : 'none';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep(from) {
+  const validators = { 1: validate1, 2: validate2, 3: validate3 };
+  if (validators[from] && !validators[from]()) return;
+
+  if (from === 3) buildSummary();
+  fbEvent(from === 1 ? 'Lead' : from === 3 ? 'InitiateCheckout' : 'ViewContent');
+
+  goToStep(from + 1);
+}
+
+function prevStep(from) { goToStep(from - 1); }
+
+// ── SUMMARY ───────────────────────────────────────────────────────────
+function buildSummary() {
+  const rows = [
+    ['Name',        state.name],
+    ['Phone',       state.phone],
+    ['Email',       state.email],
+    ['ZIP',         state.zip],
+    ['Contact Via', state.contactPref],
+    ['Budget',      state.budget],
+    ['Condition',   state.condition],
+    ['Body Style',  state.bodyStyle],
+    ['Trade-In',    state.tradeIn],
+    ['Timeline',    state.timeline],
+    ['Financing',   state.financing],
+    ['Best Time',   state.contactTime],
+    ['Notes',       state.notes || '—'],
+  ];
+  const list = document.getElementById('summary-list');
+  list.innerHTML = rows.map(([k, v]) => `
+    <div class="summary-row">
+      <div class="summary-key">${k}</div>
+      <div class="summary-val">${v}</div>
+    </div>
+  `).join('');
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────────
+async function submitForm() {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Sending…';
+
+  const payload = {
+    ...state,
+    source: 'Calib V Lead Form',
+    submittedAt: new Date().toISOString(),
+  };
+
+  try {
+    await fetch(N8N_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      mode: 'no-cors'
+    });
+  } catch(e) {
+    console.error('Webhook error:', e);
+  }
+
+  fbEvent('Purchase', { currency: 'USD', value: 0 });
+  fbEvent('Schedule');
+
+  showSuccess();
+}
+
+function showSuccess() {
+  document.getElementById('progress-section').style.display = 'none';
+  document.getElementById('hero-section').style.display = 'none';
+  for (let i = 1; i <= 4; i++) document.getElementById('step-' + i).classList.add('hidden');
+  document.getElementById('step-success').classList.remove('hidden');
+
+  // Set the contact method in success message
+  const method = state.contactPref === 'Email' ? 'inbox' : state.contactPref === 'Call' ? 'phone' : 'messages';
+  document.getElementById('success-contact-method').textContent = method;
+}
+
+// ── PHONE FORMATTING ──────────────────────────────────────────────────
+document.getElementById('phone').addEventListener('input', function() {
+  const digits = this.value.replace(/\D/g, '').slice(0, 10);
+  if (digits.length >= 7) {
+    this.value = `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`;
+  } else if (digits.length >= 4) {
+    this.value = `(${digits.slice(0,3)}) ${digits.slice(3)}`;
+  } else if (digits.length > 0) {
+    this.value = `(${digits}`;
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────
+goToStep(1);
+</script>
+</body>
+</html>
